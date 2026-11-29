@@ -1,0 +1,9 @@
+title = "Hamzet Wasl gitleaks config"
+
+[extend]
+useDefault = true
+
+# The integration test fixture holds throw-away keys that only exist inside the test host.
+[allowlist]
+description = "Throw-away test keys in the integration fixture"
+paths = ['''tests/HamzetWasl\.IntegrationTests/ApiFixture\.cs''']
