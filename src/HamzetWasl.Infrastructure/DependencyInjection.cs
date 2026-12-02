@@ -74,7 +74,18 @@ public static class DependencyInjection
         services.AddSingleton<ITokenService, TokenService>();
         services.AddScoped<OtpService>();
         services.AddScoped<StorageKeyProtector>();
-        services.AddSingleton<IFileStorage, LocalFileStorage>();
+        services.AddOptions<CloudinaryOptions>().Bind(configuration.GetSection(CloudinaryOptions.SectionName));
+        // Cloudinary is used only when its three settings exist; otherwise files stay on local disk as before.
+        if (!string.IsNullOrWhiteSpace(configuration["Cloudinary:CloudName"])
+            && !string.IsNullOrWhiteSpace(configuration["Cloudinary:ApiKey"])
+            && !string.IsNullOrWhiteSpace(configuration["Cloudinary:ApiSecret"]))
+        {
+            services.AddSingleton<IFileStorage, CloudinaryFileStorage>();
+        }
+        else
+        {
+            services.AddSingleton<IFileStorage, LocalFileStorage>();
+        }
         services.AddScoped<IEmailSender, LoggingEmailSender>();
         services.AddSingleton<EmailQueue>();
         services.AddSingleton<IEmailQueue>(sp => sp.GetRequiredService<EmailQueue>());
