@@ -146,3 +146,18 @@ git push -u origin chore/render-docker
 - https://render.com/docs/docker
 - https://render.com/docs/web-services
 - https://render.com/docs/free
+
+## تخزين الملفات على Cloudinary (دائم)
+
+Render Free بيمسح الديسك عند كل deploy، فالصور والملفات المرفوعة بتضيع. لو الـ 3 متغيرات دي موجودة، الباك بيرفع على Cloudinary بدل الديسك:
+
+| Variable | ملاحظة |
+|---|---|
+| `Cloudinary__CloudName` | اسم الـ cloud |
+| `Cloudinary__ApiKey` | الـ API key |
+| `Cloudinary__ApiSecret` | secret، ما يتحطش في الكود |
+
+- الصور والفيديو العامة (بوستات، أفاتار، لوجو): بترجع رابط https كامل من Cloudinary.
+- الملفات الخاصة (صور البطاقة، المستندات، الأدلة): بتتخزن كـ authenticated وبتتعرض من الباك برابط مؤقت 10 دقائق، زي ما كانت.
+- لو المتغيرات مش موجودة، الباك يكمل على الديسك المحلي زي الأول.
+- الـ API والـ fields مفيش فيهم تغيير. الصور اللي اتمسحت قبل كده مش بترجع.
