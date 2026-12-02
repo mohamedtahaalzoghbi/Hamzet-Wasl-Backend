@@ -20,6 +20,14 @@ public sealed class StorageOptions
     public int SignedUrlMinutes { get; set; } = 10;
 }
 
+public sealed class CloudinaryOptions
+{
+    public const string SectionName = "Cloudinary";
+    public string CloudName { get; set; } = string.Empty;
+    public string ApiKey { get; set; } = string.Empty;
+    public string ApiSecret { get; set; } = string.Empty;
+}
+
 public sealed class OtpOptions
 {
     public const string SectionName = "Otp";
