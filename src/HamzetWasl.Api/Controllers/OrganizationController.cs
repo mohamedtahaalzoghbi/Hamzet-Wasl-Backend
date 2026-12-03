@@ -28,7 +28,7 @@ public sealed class OrganizationController : ApiControllerBase
         [FromBody] UpdateOrganizationRequest request, CancellationToken ct) =>
         Ok(Envelope(await _organizations.UpdateAsync(CurrentUserId, request, ct)));
 
-    /// <summary>[Bearer Token — Organization] Uploads the required organization logo (JPG/PNG up to 5 MB).</summary>
+    /// <summary>[Bearer Token — Organization] Uploads the required organization logo (JPG/PNG/WebP up to 5 MB).</summary>
     [HttpPut("logo")]
     [ProducesResponseType(typeof(ApiResponse<OrganizationLogoResponse>), StatusCodes.Status200OK)]
     [EnableRateLimiting("uploads")]
@@ -42,7 +42,7 @@ public sealed class OrganizationController : ApiControllerBase
         return Ok(Envelope(new OrganizationLogoResponse(url)));
     }
 
-    /// <summary>[Bearer Token — Organization] Uploads the optional organization cover image (JPG/PNG up to 5 MB).</summary>
+    /// <summary>[Bearer Token — Organization] Uploads the optional organization cover image (JPG/PNG/WebP up to 5 MB).</summary>
     [HttpPut("cover")]
     [ProducesResponseType(typeof(ApiResponse<OrganizationCoverResponse>), StatusCodes.Status200OK)]
     [EnableRateLimiting("uploads")]
