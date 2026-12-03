@@ -341,11 +341,11 @@ Content-Type: application/json
 
 | Endpoint | الحقول | الأنواع | الحد |
 |---|---|---|---|
-| `PUT /api/v1/me/profile/avatar` | `file` | PNG / JPG | 5 MB |
-| `PUT /api/v1/me/organization/logo` | `file` | PNG / JPG | 5 MB |
-| `PUT /api/v1/me/organization/cover` | `file` | PNG / JPG | 5 MB |
-| `PUT /api/v1/me/organization/documents/{documentType}` | `file` | PDF / PNG / JPG | 10 MB |
-| `POST /api/v1/me/verification/evidence` | `evidenceType` + `file` | PNG / JPG | 10 MB |
+| `PUT /api/v1/me/profile/avatar` | `file` | PNG / JPG / WebP | 5 MB |
+| `PUT /api/v1/me/organization/logo` | `file` | PNG / JPG / WebP | 5 MB |
+| `PUT /api/v1/me/organization/cover` | `file` | PNG / JPG / WebP | 5 MB |
+| `PUT /api/v1/me/organization/documents/{documentType}` | `file` | PDF / PNG / JPG / WebP | 10 MB |
+| `POST /api/v1/me/verification/evidence` | `evidenceType` + `file` | PNG / JPG / WebP | 10 MB |
 
 <div dir="rtl">
 
