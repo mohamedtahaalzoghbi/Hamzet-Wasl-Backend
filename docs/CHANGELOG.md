@@ -1,5 +1,8 @@
 # Changelog
 
+## Landing interest accepts the role "disabled_user"
+Additive: `POST /api/v1/landing/interest` treats `role: "disabled_user"` (the name the app and demo front ends send) as `beneficiary` and stores it as `beneficiary`. The four existing role values and every other rule are unchanged. The empty `website` honeypot field was already accepted.
+
 ## Author avatar on posts and comments
 Additive: `PostDto` and `CommentDto` (feed, post detail, create post, create comment) gain `authorAvatarUrl` (string or null). It is null when the author has no avatar, or when the author's profile visibility hides it from the viewer (same rule as the public profile). No existing field or route changes.
 
