@@ -13,6 +13,16 @@ public class FileRulesTests
 
     private static readonly byte[] Jpeg = [0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46];
 
+    private static readonly byte[] WebP =
+    [
+        0x52, 0x49, 0x46, 0x46, 0x24, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50, 0x56, 0x50, 0x38, 0x20
+    ];
+
+    private static readonly byte[] Wav =
+    [
+        0x52, 0x49, 0x46, 0x46, 0x24, 0x00, 0x00, 0x00, 0x57, 0x41, 0x56, 0x45, 0x66, 0x6D, 0x74, 0x20
+    ];
+
     private static readonly byte[] Pdf = [0x25, 0x50, 0x44, 0x46, 0x2D, 0x31, 0x2E, 0x34];
 
     private static readonly byte[] Mp3 = [0x49, 0x44, 0x33, 0x03, 0x00, 0x00, 0x00, 0x00];
@@ -98,5 +108,33 @@ public class FileRulesTests
     {
         Assert.False(FileRules.MatchesMagicBytes(FileCategory.PublicImage, ReadOnlySpan<byte>.Empty));
         Assert.False(FileRules.MatchesMagicBytes(FileCategory.PublicImage, new byte[] { 0x89 }));
+    }
+
+    [Theory]
+    [InlineData(FileCategory.PublicImage, true)]
+    [InlineData(FileCategory.OrganizationDocument, true)]
+    [InlineData(FileCategory.VerificationEvidence, true)]
+    [InlineData(FileCategory.Audio, false)]
+    [InlineData(FileCategory.Video, false)]
+    public void WebP_magic_bytes_recognised(FileCategory category, bool expected) =>
+        Assert.Equal(expected, FileRules.MatchesMagicBytes(category, WebP));
+
+    [Fact]
+    public void WebP_is_allowed_by_extension_and_type_for_images()
+    {
+        foreach (var category in new[] { FileCategory.PublicImage, FileCategory.OrganizationDocument, FileCategory.VerificationEvidence })
+        {
+            var rule = FileRules.For(category);
+            Assert.Contains(".webp", rule.Extensions);
+            Assert.Contains("image/webp", rule.ContentTypes);
+        }
+    }
+
+    [Fact]
+    public void Wav_audio_is_still_accepted_and_is_not_an_image()
+    {
+        Assert.True(FileRules.MatchesMagicBytes(FileCategory.Audio, Wav));
+        Assert.False(FileRules.MatchesMagicBytes(FileCategory.PublicImage, Wav));
+        Assert.False(FileRules.MatchesMagicBytes(FileCategory.VerificationEvidence, Wav));
     }
 }
