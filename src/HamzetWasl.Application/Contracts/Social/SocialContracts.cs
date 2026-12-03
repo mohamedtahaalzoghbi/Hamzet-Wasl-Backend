@@ -18,9 +18,9 @@ public sealed record PostDto(
     Guid PostId, Guid AuthorId, string AuthorName, string AuthorRole, Guid CommunityId, string CommunityName,
     string Body, DateTime CreatedAt, int ReactionsCount, int CommentsCount, string? MyReaction,
     IReadOnlyList<PostMediaDto> Media,
-    int RepostsCount = 0, bool Reposted = false);
+    int RepostsCount = 0, bool Reposted = false, string? AuthorAvatarUrl = null);
 
-public sealed record CommentDto(Guid CommentId, Guid AuthorId, string AuthorName, string Body, DateTime CreatedAt);
+public sealed record CommentDto(Guid CommentId, Guid AuthorId, string AuthorName, string Body, DateTime CreatedAt, string? AuthorAvatarUrl = null);
 
 public sealed record PostDetailDto(PostDto Post, IReadOnlyList<CommentDto> Comments);
 

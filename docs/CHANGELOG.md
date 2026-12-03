@@ -1,5 +1,8 @@
 # Changelog
 
+## Author avatar on posts and comments
+Additive: `PostDto` and `CommentDto` (feed, post detail, create post, create comment) gain `authorAvatarUrl` (string or null). It is null when the author has no avatar, or when the author's profile visibility hides it from the viewer (same rule as the public profile). No existing field or route changes.
+
 ## Endpoint report contract (v2.11)
 Additive: every first-generation route keeps its path, method and fields. New routes and fields were added so the endpoints of the product report (`/api/v1/...`, 87 endpoints) exist with the report's paths, methods and field names. See `docs/REPORT_CONTRACT_MAP.md` for the endpoint by endpoint status.
 - Second pass: `reset-password` without `email`, `days` on `PATCH/GET /volunteer/me` (new column `VOLUNTEER_PROFILE.available_days`), `obstacles[]` inside places, `WS /ws/conversations/{requestId}`, and the volunteer sign-up extras are stored.
