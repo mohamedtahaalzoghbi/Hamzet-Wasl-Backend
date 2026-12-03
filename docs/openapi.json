@@ -35167,6 +35167,10 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "authorAvatarUrl": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -39297,6 +39301,10 @@
           },
           "reposted": {
             "type": "boolean"
+          },
+          "authorAvatarUrl": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
