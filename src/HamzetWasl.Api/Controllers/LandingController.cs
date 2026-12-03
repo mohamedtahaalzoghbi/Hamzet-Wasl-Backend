@@ -15,7 +15,7 @@ namespace HamzetWasl.Api.Controllers;
 [Route("api/v1/landing")]
 public sealed partial class LandingController : ApiControllerBase
 {
-    private static readonly string[] Roles = ["volunteer", "beneficiary", "association", "company"];
+    private static readonly string[] Roles = ["volunteer", "beneficiary", "association", "company", "shop"];
     private static readonly SemaphoreSlim InitLock = new(1, 1);
     private static bool _initialized;
 
