@@ -127,7 +127,7 @@ supervisor approves it, the API accepts but does not store volunteer notes.
 
 ### Q17 — Upload limits
 
-**Default used:** Logo/cover/avatar images: PNG/JPG up to 5 MB. Company documents: PDF/PNG/JPG up to 10 MB. Verification evidence images: PNG/JPG up to 10 MB. Audio: up to 20 MB. Video: up to 100 MB. All configurable.
+**Default used:** Logo/cover/avatar images: PNG/JPG/WebP up to 5 MB. Company documents: PDF/PNG/JPG/WebP up to 10 MB. Verification evidence images: PNG/JPG/WebP up to 10 MB. Audio: up to 20 MB. Video: up to 100 MB. All configurable.
 
 ### Q18 — Seed content
 
