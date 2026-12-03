@@ -40,6 +40,26 @@ public sealed class SocialService(HamzetWaslDbContext db, IFileStorage storage, 
         return await db.UserProfiles.Where(p => list.Contains(p.UserId)).ToDictionaryAsync(p => p.UserId, p => p.DisplayName, ct);
     }
 
+    // Avatar URL per author. Same visibility rule as the public profile: a private profile shows
+    // its avatar only to the owner, a followers-only profile only to followers.
+    private async Task<Dictionary<Guid, string?>> AvatarsAsync(IEnumerable<Guid> ids, Guid viewer, CancellationToken ct)
+    {
+        var list = ids.Distinct().ToList();
+        var rows = await db.UserProfiles.Where(p => list.Contains(p.UserId))
+            .Select(p => new { p.UserId, p.AvatarStorageKey, p.Visibility }).ToListAsync(ct);
+        var followed = (await db.UserFollows.Where(f => f.FollowerId == viewer && list.Contains(f.FollowedId))
+            .Select(f => f.FollowedId).ToListAsync(ct)).ToHashSet();
+        var result = new Dictionary<Guid, string?>();
+        foreach (var r in rows)
+        {
+            if (string.IsNullOrWhiteSpace(r.AvatarStorageKey)) continue;
+            var visible = r.UserId == viewer || r.Visibility == "public" || (r.Visibility == "followers" && followed.Contains(r.UserId))
+                || r.Visibility is not ("public" or "followers" or "private");
+            if (visible) result[r.UserId] = storage.GetPublicUrl(r.AvatarStorageKey);
+        }
+        return result;
+    }
+
     public async Task<IReadOnlyList<CommunityDto>> GetCommunitiesAsync(Guid userId, CancellationToken ct = default)
     {
         var viewerRole = await RoleOfAsync(userId, ct);
@@ -174,8 +194,9 @@ public sealed class SocialService(HamzetWaslDbContext db, IFileStorage storage, 
         await RequireVisibleCommunityAsync(userId, p.CommunityId, ct);
         var comments = await db.Comments.Where(c => c.PostId == postId && c.ModerationStatus == Published).OrderBy(c => c.CreatedAt).Take(200).ToListAsync(ct);
         var names = await NamesAsync(comments.Select(c => c.AuthorId), ct);
+        var avatars = await AvatarsAsync(comments.Select(c => c.AuthorId), userId, ct);
         return new PostDetailDto((await ToDtosAsync([p], userId, ct))[0],
-            comments.Select(c => new CommentDto(c.CommentId, c.AuthorId, names.GetValueOrDefault(c.AuthorId, "مستخدم"), c.Body, c.CreatedAt)).ToList());
+            comments.Select(c => new CommentDto(c.CommentId, c.AuthorId, names.GetValueOrDefault(c.AuthorId, "مستخدم"), c.Body, c.CreatedAt, avatars.GetValueOrDefault(c.AuthorId))).ToList());
     }
 
     public async Task DeletePostAsync(Guid userId, bool isAdmin, Guid postId, CancellationToken ct = default)
@@ -196,7 +217,8 @@ public sealed class SocialService(HamzetWaslDbContext db, IFileStorage storage, 
         db.Comments.Add(c);
         await db.SaveChangesAsync(ct);
         var names = await NamesAsync([userId], ct);
-        return new CommentDto(c.CommentId, userId, names.GetValueOrDefault(userId, "مستخدم"), c.Body, c.CreatedAt);
+        var avatars = await AvatarsAsync([userId], userId, ct);
+        return new CommentDto(c.CommentId, userId, names.GetValueOrDefault(userId, "مستخدم"), c.Body, c.CreatedAt, avatars.GetValueOrDefault(userId));
     }
 
     public async Task ReactAsync(Guid userId, Guid postId, string type, CancellationToken ct = default)
@@ -379,6 +401,7 @@ public sealed class SocialService(HamzetWaslDbContext db, IFileStorage storage, 
     {
         var ids = rows.Select(p => p.PostId).ToList();
         var names = await NamesAsync(rows.Select(p => p.AuthorId), ct);
+        var avatars = await AvatarsAsync(rows.Select(p => p.AuthorId), viewer, ct);
         var aids = rows.Select(p => p.AuthorId).Distinct().ToList();
         var roles = await (from u in db.UserAccounts join r in db.AccountRoles on u.RoleId equals r.RoleId where aids.Contains(u.UserId) select new { u.UserId, r.RoleName }).ToDictionaryAsync(x => x.UserId, x => x.RoleName, ct);
         var cids = rows.Select(p => p.CommunityId).Distinct().ToList();
@@ -393,6 +416,6 @@ public sealed class SocialService(HamzetWaslDbContext db, IFileStorage storage, 
             g => (IReadOnlyList<PostMediaDto>)g.Select(m => new PostMediaDto(m.MediaId, storage.GetPublicUrl(m.StorageKey), m.AlternativeText, m.MediaType, m.Transcript)).ToList());
         return rows.Select(p => new PostDto(p.PostId, p.AuthorId, names.GetValueOrDefault(p.AuthorId, "مستخدم"), roles.GetValueOrDefault(p.AuthorId, ""), p.CommunityId,
             cnames.GetValueOrDefault(p.CommunityId, ""), p.Body, p.CreatedAt, rc.GetValueOrDefault(p.PostId), cc.GetValueOrDefault(p.PostId), mine.GetValueOrDefault(p.PostId),
-            mediaByPost.GetValueOrDefault(p.PostId, []), rp.GetValueOrDefault(p.PostId), myReposts.Contains(p.PostId))).ToList();
+            mediaByPost.GetValueOrDefault(p.PostId, []), rp.GetValueOrDefault(p.PostId), myReposts.Contains(p.PostId), avatars.GetValueOrDefault(p.AuthorId))).ToList();
     }
 }
