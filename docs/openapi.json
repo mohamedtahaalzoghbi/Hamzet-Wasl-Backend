@@ -14431,6 +14431,11 @@
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
               },
+              "image/webp": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
               "application/pdf": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
@@ -14462,6 +14467,11 @@
                 }
               },
               "image/jpeg": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "image/webp": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetails"
                 }
@@ -23811,7 +23821,7 @@
         "tags": [
           "Organization"
         ],
-        "summary": "[Bearer Token — Organization] Uploads the required organization logo (JPG/PNG up to 5 MB).",
+        "summary": "[Bearer Token — Organization] Uploads the required organization logo (JPG/PNG/WebP up to 5 MB).",
         "operationId": "organization_updatelogo",
         "requestBody": {
           "content": {
@@ -23952,7 +23962,7 @@
         "tags": [
           "Organization"
         ],
-        "summary": "[Bearer Token — Organization] Uploads the optional organization cover image (JPG/PNG up to 5 MB).",
+        "summary": "[Bearer Token — Organization] Uploads the optional organization cover image (JPG/PNG/WebP up to 5 MB).",
         "operationId": "organization_updatecover",
         "requestBody": {
           "content": {
