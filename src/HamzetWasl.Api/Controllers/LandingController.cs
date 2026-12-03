@@ -15,7 +15,7 @@ namespace HamzetWasl.Api.Controllers;
 [Route("api/v1/landing")]
 public sealed partial class LandingController : ApiControllerBase
 {
-    private static readonly string[] Roles = ["volunteer", "beneficiary", "association", "company"];
+    private static readonly string[] Roles = ["volunteer", "beneficiary", "association", "company", "shop"];
     private static readonly SemaphoreSlim InitLock = new(1, 1);
     private static bool _initialized;
 
@@ -32,6 +32,13 @@ public sealed partial class LandingController : ApiControllerBase
 
     [GeneratedRegex(@"^[^\s@]+@[^\s@]+\.[^\s@]{2,}$")]
     private static partial Regex EmailRegex();
+
+    /// <summary>Lower-cased role; "disabled_user" (the name the app and demo use) is an alias of "beneficiary".</summary>
+    public static string NormalizeRole(string? v)
+    {
+        var role = Clean(v, 20).ToLowerInvariant();
+        return role == "disabled_user" ? "beneficiary" : role;
+    }
 
     private static string Clean(string? v, int max)
     {
@@ -82,7 +89,7 @@ IF OBJECT_ID(N'dbo.LANDING_SUBSCRIBER') IS NULL
     public async Task<IActionResult> Interest([FromBody] InterestRequest r, CancellationToken ct)
     {
         if (!string.IsNullOrWhiteSpace(r.Website)) return StatusCode(201, Envelope(new { ok = true })); // honeypot
-        var role = Clean(r.Role, 20).ToLowerInvariant();
+        var role = NormalizeRole(r.Role);
         var name = Clean(r.Name, 100); var email = Clean(r.Email, 150); var phone = Clean(r.Phone, 30);
         if (!Roles.Contains(role) || name.Length == 0 || (!EmailRegex().IsMatch(email) && phone.Length == 0))
             return Invalid("بيانات غير صحيحة.");
