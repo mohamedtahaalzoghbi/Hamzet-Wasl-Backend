@@ -13,20 +13,20 @@ public static class FileRules
 
     private static readonly IReadOnlySet<string> ImageTypes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
-        "image/png", "image/jpeg"
+        "image/png", "image/jpeg", "image/webp"
     };
 
     private static readonly IReadOnlySet<string> ImageExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
-        ".png", ".jpg", ".jpeg"
+        ".png", ".jpg", ".jpeg", ".webp"
     };
 
     public static FileRule For(FileCategory category) => category switch
     {
         FileCategory.PublicImage => new(ImageTypes, ImageExtensions, 5 * Mb),
         FileCategory.OrganizationDocument => new(
-            new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "application/pdf", "image/png", "image/jpeg" },
-            new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".pdf", ".png", ".jpg", ".jpeg" },
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "application/pdf", "image/png", "image/jpeg", "image/webp" },
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".pdf", ".png", ".jpg", ".jpeg", ".webp" },
             10 * Mb),
         FileCategory.VerificationEvidence => new(ImageTypes, ImageExtensions, 10 * Mb),
         FileCategory.Audio => new(
@@ -54,6 +54,14 @@ public static class FileRules
         }
 
         if (header.Length >= 3 && header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF)
+        {
+            return category is FileCategory.PublicImage or FileCategory.OrganizationDocument or FileCategory.VerificationEvidence;
+        }
+
+        // WebP: "RIFF" + 4 size bytes + "WEBP".
+        if (header.Length >= 12 &&
+            header[0] == 0x52 && header[1] == 0x49 && header[2] == 0x46 && header[3] == 0x46 &&
+            header[8] == 0x57 && header[9] == 0x45 && header[10] == 0x42 && header[11] == 0x50)
         {
             return category is FileCategory.PublicImage or FileCategory.OrganizationDocument or FileCategory.VerificationEvidence;
         }
