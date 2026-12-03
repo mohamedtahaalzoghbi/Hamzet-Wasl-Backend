@@ -245,7 +245,7 @@ answer **400** `VALIDATION_ERROR` with the `governorate`, `serviceArea` or `city
 |---|---|---|
 | GET | `/me/profile` | Own profile (200) |
 | PUT | `/me/profile` | `{displayName, bio, city, visibility}` (`public|followers|private`) (200) |
-| PUT | `/me/profile/avatar` | multipart `file` (PNG/JPG ≤ 5 MB) → `{ "avatarUrl": "…" }` (200) |
+| PUT | `/me/profile/avatar` | multipart `file` (PNG/JPG/WebP ≤ 5 MB) → `{ "avatarUrl": "…" }` (200) |
 | PUT | `/me/interests` | `{interestIds:[int]}` replaces the set (204) |
 | PUT | `/me/skills` | `{skillIds:[int]}` replaces the set (204) |
 | POST | `/me/deletion-request` | Creates the caller's `pending` deletion request; 201 with `{deletionRequestId, status, requestedAt}`; 409 `DELETION_REQUEST_ALREADY_PENDING` while one is pending |
@@ -372,9 +372,9 @@ in `ADMIN_AUDIT`).
 |---|---|---|
 | GET | `/me/organization` | Current organization profile (403 for a non-organization account) (200) |
 | PUT | `/me/organization` | `{name, field, description, governorate, city, website?, employeeCountRange, contactInformation?}` (200) |
-| PUT | `/me/organization/logo` | multipart image (PNG/JPG ≤ 5 MB) → `{ "logoUrl": "…" }` (200) |
-| PUT | `/me/organization/cover` | multipart image (PNG/JPG ≤ 5 MB) → `{ "coverUrl": "…" }` (200) |
-| PUT | `/me/organization/documents/{documentType}` | `commercial_register` \| `tax_card` \| `address_proof` (PDF/JPG/PNG ≤ 10 MB); `license` optional (200) |
+| PUT | `/me/organization/logo` | multipart image (PNG/JPG/WebP ≤ 5 MB) → `{ "logoUrl": "…" }` (200) |
+| PUT | `/me/organization/cover` | multipart image (PNG/JPG/WebP ≤ 5 MB) → `{ "coverUrl": "…" }` (200) |
+| PUT | `/me/organization/documents/{documentType}` | `commercial_register` \| `tax_card` \| `address_proof` (PDF/JPG/PNG/WebP ≤ 10 MB); `license` optional (200) |
 | POST | `/me/organization/submit` | Create/refresh admin review (200) |
 | GET | `/me/organization/review-status` | `{approvalStatus, reviewId?, reviewStatus?, requestedAt?, decidedAt?, decisionNotes?, missingDocuments[], canSubmit}` (200) |
 
@@ -515,7 +515,7 @@ The extension, the content type and the magic bytes are all validated; a rejecte
 
 | Method | Path | Description |
 |---|---|---|
-| POST | `/social/posts/{id}/media` | multipart `file` (PNG/JPG ≤ 5 MB) + form field `altText` (required). Author only, up to 4 images per post. 201 → `{mediaId, url, altText}` |
+| POST | `/social/posts/{id}/media` | multipart `file` (PNG/JPG/WebP ≤ 5 MB) + form field `altText` (required). Author only, up to 4 images per post. 201 → `{mediaId, url, altText}` |
 
 `altText` is required for every image (the `POST_MEDIA` check constraint enforces it in the
 database); it is the text screen readers announce. Every `PostDto` (feed, post detail, create
