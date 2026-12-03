@@ -10,6 +10,7 @@ public class LandingRoleTests
     [InlineData("beneficiary", "beneficiary")]
     [InlineData("association", "association")]
     [InlineData("company", "company")]
+    [InlineData("shop", "shop")]
     [InlineData("disabled_user", "beneficiary")]
     [InlineData("  Disabled_User ", "beneficiary")]
     [InlineData("BENEFICIARY", "beneficiary")]
