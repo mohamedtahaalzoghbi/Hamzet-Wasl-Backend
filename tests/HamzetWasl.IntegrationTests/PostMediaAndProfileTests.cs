@@ -165,4 +165,45 @@ public class PostMediaAndProfileTests(ApiFixture fixture)
         Assert.True(own!.IsMe);
         Assert.Equal("متطوع في القاهرة", own.Bio);
     }
+
+    [Fact]
+    public async Task Posts_and_comments_carry_the_author_avatar_url()
+    {
+        var admin = Authed((await AdminLogin()).AccessToken);
+        var author = Authed((await Register("volunteer", "Avatar " + Suffix, Email("av"), Phone())).AccessToken);
+        var plain = Authed((await Register("disabled_user", "NoAvatar " + Suffix, Email("na"), Phone())).AccessToken);
+
+        var (_, comm, _) = await admin.PostAsync<CommunityDto>("/api/v1/social/communities",
+            new { name = "افاتار " + Suffix, description = "وصف", rules = "قواعد" });
+        Assert.NotNull(comm);
+        await author.PostAsync<object?>($"/api/v1/social/communities/{comm!.CommunityId}/join");
+        await plain.PostAsync<object?>($"/api/v1/social/communities/{comm.CommunityId}/join");
+
+        using (var multipart = new MultipartFormDataContent())
+        {
+            var file = new ByteArrayContent(Png);
+            file.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+            multipart.Add(file, "file", "avatar.png");
+            var res = await author.PutAsync("/api/v1/me/profile/avatar", multipart);
+            Assert.True(res.IsSuccessStatusCode);
+        }
+
+        var (_, post, _) = await author.PostAsync<PostDto>("/api/v1/social/posts", new { communityId = comm.CommunityId, body = "بوست بصورة شخصية" });
+        Assert.NotNull(post);
+        Assert.False(string.IsNullOrWhiteSpace(post!.AuthorAvatarUrl));
+        var (_, noAvatarPost, _) = await plain.PostAsync<PostDto>("/api/v1/social/posts", new { communityId = comm.CommunityId, body = "بوست من غير صورة" });
+        Assert.Null(noAvatarPost!.AuthorAvatarUrl);
+
+        var (_, comment, _) = await plain.PostAsync<CommentDto>($"/api/v1/social/posts/{post.PostId}/comments", new { body = "تعليق" });
+        Assert.Null(comment!.AuthorAvatarUrl);
+        await author.PostAsync<CommentDto>($"/api/v1/social/posts/{post.PostId}/comments", new { body = "رد" });
+
+        var (_, feed, _) = await plain.GetAsync<PagedResult<PostDto>>("/api/v1/social/posts");
+        Assert.Equal(post.AuthorAvatarUrl, feed!.Items.First(p => p.PostId == post.PostId).AuthorAvatarUrl);
+
+        var (_, detail, _) = await plain.GetAsync<PostDetailDto>($"/api/v1/social/posts/{post.PostId}");
+        Assert.Equal(post.AuthorAvatarUrl, detail!.Post.AuthorAvatarUrl);
+        Assert.Equal(post.AuthorAvatarUrl, detail.Comments.First(c => c.AuthorId == post.AuthorId).AuthorAvatarUrl);
+        Assert.Null(detail.Comments.First(c => c.AuthorId != post.AuthorId).AuthorAvatarUrl);
+    }
 }
