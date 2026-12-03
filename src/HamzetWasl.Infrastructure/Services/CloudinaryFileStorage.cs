@@ -209,7 +209,7 @@ public sealed class CloudinaryFileStorage : IFileStorage
 
     public static string ResourceType(string key) => Path.GetExtension(key).ToLowerInvariant() switch
     {
-        ".png" or ".jpg" or ".jpeg" => "image",
+        ".png" or ".jpg" or ".jpeg" or ".webp" => "image",
         ".mp4" or ".webm" or ".mp3" or ".m4a" or ".ogg" or ".wav" => "video",
         _ => "raw"
     };
