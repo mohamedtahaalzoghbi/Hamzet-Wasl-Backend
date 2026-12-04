@@ -1,5 +1,5 @@
 # Build from the solution root so every project reference and embedded SQL file exists.
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 COPY ["HamzetWasl.slnx", "./"]
 COPY ["src/HamzetWasl.Api/HamzetWasl.Api.csproj", "src/HamzetWasl.Api/"]
